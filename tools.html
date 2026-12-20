@@ -5,6 +5,9 @@
 body{max-width:1080px}nav{gap:12px;flex-wrap:wrap}input{background:#20263a;color:white;font:inherit;border:1px solid #828cae;border-radius:12px;padding:16px;width:100%}
 #grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));align-items:start}
 article{padding:20px;background:#1b2234;border:1px solid #33405d;border-radius:16px;min-width:0}article small{color:#ffbfde;letter-spacing:1px}h2{margin:8px 0}summary{cursor:pointer}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#10131f;padding:12px;font-size:14px}input:focus{outline:2px solid #81f6d2}
+article:target{border-color:#81f6d2}article{scroll-margin:20px}
+.permalink{font-size:15px;margin-left:12px;color:#ffbfde}
+a:focus-visible,summary:focus-visible{outline:2px solid #81f6d2;outline-offset:4px}
 </style><nav><a href="./">~/ script doctor</a><a href="wsl.html">WSL paths</a><a href="https://github.com/plushieslolll">Follow Plush ↗</a></nav>
 <main><small>PLUSH / TOOLBOX</small><h1>30 Linux tools</h1><p>Search by task. Open a tool’s name to get the script, then run the example in its folder with Python 3.10 or newer.</p>
 <input type="search" id="query" aria-label="Find a Linux tool" placeholder="Try disk, swap, boot or permissions" autocomplete="off">
@@ -96,5 +99,33 @@ function filter(){
   document.querySelector('#count').textContent=shown?shown+' of '+entries.length+' tools':'No matches. Try a shorter term.'
 }
 query.addEventListener('input',filter)
+function reveal(){
+  const entry=entries.find(([card])=>card.id===location.hash.slice(1))
+  if(!entry)return
+  const [card]=entry
+  if(card.hidden){
+    query.value=''
+    filter()
+  }
+  card.querySelector('details').open=true
+  card.querySelector('summary').focus({preventScroll:true})
+  card.scrollIntoView({block:'nearest'})
+}
+for(const [card] of entries){
+  const link=document.createElement('a')
+  link.href='#'+card.id
+  link.className='permalink'
+  link.textContent='#'
+  link.setAttribute('aria-label','Link to '+card.id+' example')
+  link.addEventListener('click',event=>{
+    if(location.hash===link.hash && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey){
+      event.preventDefault()
+      reveal()
+    }
+  })
+  card.querySelector('h2').append(link)
+}
+window.addEventListener('hashchange',reveal)
 filter()
+reveal()
 </script></html>
