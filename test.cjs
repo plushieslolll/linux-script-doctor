@@ -21,4 +21,9 @@ assert.equal(convert('"Z:\\"'),'/mnt/z/')
 for (const bad of ['"C:/missing', 'C:/extra"', '"C:/a" "D:/b"', '"relative"']) {
   assert.throws(()=>convert(bad))
 }
+for (const path of ['/mnt/c/../d/file','C:/../tmp','"D:\\a\\..\\..\\x"','/mnt/z/a//./../../b']) {
+  assert.throws(()=>convert(path), /drive root/)
+}
+assert.equal(convert('C:/work/../tmp'), '/mnt/c/work/../tmp')
+assert.equal(convert('/mnt/d/.../../tmp'), 'D:\\...\\..\\tmp')
 console.log('All checks passed')
