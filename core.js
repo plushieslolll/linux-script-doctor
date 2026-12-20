@@ -12,6 +12,10 @@ function repair(bytes) {
 }
 
 function convert(path) {
+  // Explorer's Copy as path surrounds each drive path with double quotes.
+  const quoted = path.match(/^"([a-z]:[\\/][^"]*)"$/i)
+  if (quoted) path = quoted[1]
+  if (path.includes('"')) throw Error('Check the double quotes around this path.')
   if (/^[a-z]:[\\/]/i.test(path))
     return '/mnt/'+path[0].toLowerCase()+'/'+path.slice(3).replaceAll('\\','/')
   const match = path.match(/^\/mnt\/([a-z])(?:\/(.*))?$/)

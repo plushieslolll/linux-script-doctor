@@ -15,4 +15,10 @@ assert.equal(convert('C:\\a b\\x'),'/mnt/c/a b/x')
 assert.equal(convert('/mnt/d'),'D:\\')
 for(const s of ['C:\\','D:\\資料\\a b','Z:\\a\\b\\'])assert.equal(convert(convert(s)),s)
 for(const s of ['a','C:foo','/home/user','/mnt/cat/a'])assert.throws(()=>convert(s))
+assert.equal(convert('"C:\\My Folder\\file.txt"'),'/mnt/c/My Folder/file.txt')
+assert.equal(convert('"d:/資料/a b"'),'/mnt/d/資料/a b')
+assert.equal(convert('"Z:\\"'),'/mnt/z/')
+for (const bad of ['"C:/missing', 'C:/extra"', '"C:/a" "D:/b"', '"relative"']) {
+  assert.throws(()=>convert(bad))
+}
 console.log('All checks passed')
