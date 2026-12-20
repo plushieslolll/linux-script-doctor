@@ -3,12 +3,15 @@ function repair(bytes) {
   new TextDecoder('utf-8',{fatal:true}).decode(bytes)
   const bom = bytes[0]===239 && bytes[1]===187 && bytes[2]===191
   const out = new Uint8Array(bytes.length)
-  let n=0, pairs=0
+  let n=0, pairs=0, loneCR=0
   for(let i=bom?3:0;i<bytes.length;i++){
     if(bytes[i]===13 && bytes[i+1]===10) pairs++
-    else out[n++]=bytes[i]
+    else {
+      if(bytes[i]===13) loneCR++
+      out[n++]=bytes[i]
+    }
   }
-  return {data:out.slice(0,n),bom,pairs,shebang:out[0]===35 && out[1]===33}
+  return {data:out.slice(0,n),bom,pairs,loneCR,shebang:out[0]===35 && out[1]===33}
 }
 
 // Windows stops at a drive root, while WSL can walk out of the mount.

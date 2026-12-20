@@ -28,7 +28,10 @@ el('file').onchange=async()=>{
     if(id!==version)return
     const r=repair(bytes)
     const changes=r.bom||r.pairs
-    el('out').textContent=[r.pairs+' CRLF pairs',r.bom?'Removed UTF-8 BOM':'No BOM',r.shebang?'Found #! prefix':'No #! prefix',changes?'Review the new copy before use.':'No conversion needed.'].join('\n')
+    const advice=r.loneCR
+      ? r.loneCR+' standalone CR bytes preserved. Check for old Mac line endings before running.'
+      : changes?'Review the new copy before use.':'No conversion needed.'
+    el('out').textContent=[r.pairs+' CRLF pairs',r.bom?'Removed UTF-8 BOM':'No BOM',r.shebang?'Found #! prefix':'No #! prefix',advice].join('\n')
     if(changes){
       link=URL.createObjectURL(new Blob([r.data]))
       save.href=link

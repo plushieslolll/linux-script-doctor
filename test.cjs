@@ -26,4 +26,12 @@ for (const path of ['/mnt/c/../d/file','C:/../tmp','"D:\\a\\..\\..\\x"','/mnt/z/
 }
 assert.equal(convert('C:/work/../tmp'), '/mnt/c/work/../tmp')
 assert.equal(convert('/mnt/d/.../../tmp'), 'D:\\...\\..\\tmp')
+const classic=repair(encode('#!/bin/sh\recho hello\r'))
+assert.equal(classic.loneCR,2)
+assert.equal(classic.pairs,0)
+assert.deepEqual(classic.data,encode('#!/bin/sh\recho hello\r'))
+const mixed=repair(encode('a\rb\r\nc\n'))
+assert.equal(mixed.loneCR,1)
+assert.deepEqual(mixed.data,encode('a\rb\nc\n'))
+assert.equal(repair(encode('a\r\n')).loneCR,0)
 console.log('All checks passed')
