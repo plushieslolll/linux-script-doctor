@@ -16,6 +16,8 @@ function repair(bytes) {
 
 // Windows stops at a drive root, while WSL can walk out of the mount.
 function checkRoot(relative) {
+  if (/[\x00-\x1f:*?"<>|]/.test(relative))
+    throw Error('This path contains a character unsupported in a Windows file name.')
   let depth = 0
   for (const part of relative.split('/')) {
     if (!part || part === '.') continue
@@ -33,7 +35,7 @@ function convert(path) {
   if (/^[a-z]:[\\/]/i.test(path))
     return '/mnt/'+path[0].toLowerCase()+'/'+checkRoot(path.slice(3).replaceAll('\\','/'))
   const match = path.match(/^\/mnt\/([a-z])(?:\/(.*))?$/)
-  if (match && !/[\\:*?"<>|]/.test(match[2]||''))
+  if (match && !(match[2] || '').includes('\\'))
     return match[1].toUpperCase()+':\\'+checkRoot(match[2]||'').replaceAll('/','\\')
   throw Error('Expected a drive path or /mnt/<drive>/ path.')
 }

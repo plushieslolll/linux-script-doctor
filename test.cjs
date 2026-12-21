@@ -35,3 +35,10 @@ assert.equal(mixed.loneCR,1)
 assert.deepEqual(mixed.data,encode('a\rb\nc\n'))
 assert.equal(repair(encode('a\r\n')).loneCR,0)
 console.log('All checks passed')
+
+for (const name of ['a*b', 'a?b', 'a:b', 'a|b', '<file>', 'a\tb', 'a\0b']) {
+  for (const path of ['C:/' + name, '"D:/' + name + '"', '/mnt/c/' + name]) {
+    assert.throws(() => convert(path))
+  }
+}
+assert.equal(convert('C:/docs/a & b (1).txt'), '/mnt/c/docs/a & b (1).txt')
