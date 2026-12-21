@@ -15,3 +15,11 @@ For example, open [Linux pressure stalls](https://plushieslolll.github.io/linux-
 ## Run offline
 
 Download the repository and open index.html, wsl.html or tools.html. All three pages use local JavaScript with no external dependencies. Run `node test.cjs` on Node 18+ to check the conversion logic.
+
+## Test Bash quoting
+
+With Bash on your PATH, run `node test-bash.cjs` from the repository root.
+The test passes five fixed examples through Bash and checks that each arrives
+as one literal argument. It covers spaces, apostrophes, Unicode, variable
+references and command substitution. The browser converter runs entirely in
+JavaScript and does not require Bash.
