@@ -4,7 +4,7 @@
 
 If a script copied from Windows fails with `/bin/bash^M: bad interpreter`, inspect it here. The converter strips a leading UTF-8 BOM and changes CRLF pairs to LF. It preserves standalone carriage returns and leaves the original file untouched. It accepts UTF-8 files up to 8 MiB without NUL bytes.
 
-The WSL converter handles lists of absolute drive paths using default /mnt mounts. It returns plain text without shell quoting.
+The WSL converter handles lists of absolute drive paths using default /mnt mounts. Select **Quote WSL paths for Bash** to copy each Linux path as a single Bash argument. Windows output stays unquoted. The option is off by default.
 
 ## Linux command examples
 

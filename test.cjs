@@ -54,3 +54,10 @@ assert.deepEqual(convertBatch('C:/One Two\n  \nD:/ok'), {
   output: '/mnt/c/One Two\n\n/mnt/d/ok', errors: [], canCopy: true
 })
 console.log('All checks passed')
+
+const bash = {quoteForBash: true}
+const tricky = "C:/Sam's folder/$HOME & (notes)"
+assert.equal(convertBatch(tricky, bash).output, "'/mnt/c/Sam'\\''s folder/$HOME & (notes)'")
+assert.equal(convertBatch(tricky).output, "/mnt/c/Sam's folder/$HOME & (notes)")
+assert.equal(convertBatch('C:/a b\n\n/mnt/d/x', bash).output, "'/mnt/c/a b'\n\nD:\\x")
+assert.equal(convertBatch('C:/ok\nbad', bash).canCopy, false)

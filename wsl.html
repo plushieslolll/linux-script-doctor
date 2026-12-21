@@ -8,15 +8,16 @@
 <section><label for="paths">Drive or mount paths</label>
 <textarea rows="4" id="paths" spellcheck="false">C:\Users\Ada\My Project
 /mnt/d/code/run.sh</textarea>
+<label for="bash" style="cursor:pointer"><input type="checkbox" id="bash" style="accent-color:#81f6d2"> Quote WSL paths for Bash</label>
 <output id="out" aria-live="polite"></output><button id="copy">Copy paths</button><button id="fix" hidden>Select first invalid path</button><span id="status" role="status"></span></section>
-<h2>How do I open a Windows path in WSL?</h2><p>With default drive mounts, <code>C:\Users\Ada</code> becomes <code>/mnt/c/Users/Ada</code>. This converter changes separators and the drive prefix. It preserves spaces and returns plain paths without shell quoting. It does not check whether files exist.</p>
+<h2>How do I open a Windows path in WSL?</h2><p>With default drive mounts, <code>C:\Users\Ada</code> becomes <code>/mnt/c/Users/Ada</code>. This converter changes separators and the drive prefix. By default, spaces are preserved. Select <strong>Quote WSL paths for Bash</strong> to paste a path like <code>'/mnt/c/My Project'</code> as one argument in Bash. Windows output stays unquoted. It does not check whether files exist.</p>
 <h2>What about custom mounts?</h2><p>Use <code>wslpath -u 'C:\Users\Ada'</code> inside your distribution to check its actual mapping. UNC shares, relative paths and Linux home directories are outside this converter’s scope.</p></main>
 <footer><a href="https://github.com/plushieslolll/linux-script-doctor">Source on GitHub</a> · No uploads or analytics</footer>
 <script src="core.js"></script><script>
 const el=id=>document.getElementById(id)
 function update(){
   const paths = el('paths')
-  const {output, errors, canCopy} = convertBatch(paths.value)
+  const {output, errors, canCopy} = convertBatch(paths.value, {quoteForBash: el('bash').checked})
   el('out').textContent = output
   el('copy').disabled = !canCopy
   paths.setAttribute('aria-invalid', String(errors.length > 0))
@@ -31,6 +32,7 @@ function update(){
   } : null
 }
 el('paths').oninput=update
+el('bash').onchange=update
 el('copy').onclick=async()=>{
   try{await navigator.clipboard.writeText(el('out').textContent);el('status').textContent='Copied'}
   catch{el('status').textContent='Select the output and copy manually.'}

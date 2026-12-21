@@ -41,7 +41,7 @@ function convert(path) {
 }
 
 // Selection offsets use UTF-16 indices, just like textarea.setSelectionRange.
-function convertBatch(text) {
+function convertBatch(text, {quoteForBash = false} = {}) {
   const errors = []
   let offset = 0
   const lines = text.split('\n').map((line, i) => {
@@ -49,7 +49,10 @@ function convertBatch(text) {
     offset += line.length + 1
     if (!line.trim()) return ''
     try {
-      return convert(line)
+      const path = convert(line)
+      if (!quoteForBash || !path.startsWith('/mnt/')) return path
+      // End the single-quoted segment, escape the apostrophe, then reopen it.
+      return "'" + path.replaceAll("'", "'\\''") + "'"
     } catch (error) {
       errors.push({line: i + 1, start, end: start + line.length})
       return 'Line ' + (i + 1) + ': ' + error.message
